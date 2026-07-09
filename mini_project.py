@@ -1,61 +1,62 @@
-#Name:
-#Mini-Project - Build Your Own Game!
-'''
-This is YOUR game. You are the designer. There are only two requirements:
+#Name:Abour Otto, Kharanshu Sayani, Varnika Verma
+#Mini-Project - Build Your Own Game! 
 
-  1. Your game must use USER INPUT — typed answers, key strokes, mouse clicks, etc.
-  2. Your game must keep track of and DISPLAY A SCORE.
+import pandas as pd 
+import numpy as np
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
-You have everything you need from Modules 1-6: variables, input(), if/elif/else,
-while loops, for loops, lists, random, and turtle graphics.
+def get_title_from_index(index):
+  return df[df.index == index]["title"].values[0]
+def get_index_from_title(title):
+  return df[df.title == title]["index"].values[0]
 
-======================= NEED AN IDEA? PICK ONE OF THESE =======================
 
-  TERMINAL GAMES (use input(), great with while loops + random):
-    - Number guessing: score points for guessing in fewer tries, play 5 rounds
-    - Math quiz: random questions, +1 per right answer, show the final score
-    - Rock, paper, scissors: first to 3 wins, show the running score
-    - Trivia: store questions and answers in lists, loop through them
+df = pd.read_csv("movie_dataset.csv")
 
-  TURTLE GAMES (use the mouse or keyboard, see the reminder below):
-    - Click the turtle: it jumps to a random spot every time you click it
-    - Turtle race: press a key to make your turtle dash to the finish line
-    - Falling catch: move a paddle with the arrow keys to catch a falling dot
+if 'index' not in df.columns:
+  df['index'] = df.index
 
-  ...or invent something completely new. Weird ideas are welcome.
+features = ['keywords', 'cast', 'genres', 'director']
+for feature in features:
+  df[feature] = df[feature].fillna('')
 
-============================ HELPFUL SNIPPETS ================================
+def combine_features(row):
+  try:
+    return row['keywords'] + " " + row['cast'] + " " + row['genres'] + " " + row['director']
+  except Exception as e:
+    print("Error: ", e)
+    print(row)
 
-  Typed input:
-      guess = int(input("Your guess: "))
+df["combined_features"] = df.apply(combine_features, axis = 1)
 
-  Turtle keyboard input:
-      screen = turtle.Screen()
-      screen.onkey(move_left, "Left")     # calls move_left() on the left arrow
-      screen.listen()
+cv = CountVectorizer()
+count_matrix = cv.fit_transform(df["combined_features"])
 
-  Turtle mouse input:
-      screen.onclick(jump)                # calls jump(x, y) on every click
-      my_turtle.onclick(caught)           # only when the turtle itself is clicked
+cosine_sim = cosine_similarity(count_matrix)
 
-  Keeping and showing a score:
-      score = 0
-      score = score + 1                   # when the player earns a point
-      print("Score:", score)              # terminal
-      pen.write("Score: " + str(score))   # turtle (use a separate pen turtle)
+##movie input
+while True:
+    user_input = input("Enter a movie you enjoy: ").strip()
 
-  REMINDER for turtle games — to see your game in Codespaces: run it, open the
-  PORTS tab, click port 6080 ("Turtle Desktop"), Connect, password: vscode
+    if user_input.lower() in df['title'].str.lower().values:
+        movie_user_likes = df[df['title'].str.lower() == user_input.lower()]['title'].values[0]
+        break
+    else:
+        print("Sorry, but that movie isn't in the dataset. Please check your spelling, or input a different movie!\n")
 
-========================== LEVEL-UP IDEAS (optional) ==========================
+movie_index = get_index_from_title(movie_user_likes)
+similar_movies = list(enumerate(cosine_sim[movie_index]))
+sorted_similar_movies = sorted(similar_movies, key = lambda x : x[1], reverse = True)
 
-  - Add lives: the game ends after 3 misses
-  - Add difficulty: harder questions or a faster game as the score goes up
-  - Add a high score: remember the best score across rounds with a variable
-  - Add sound-off flair: ASCII art title screens, victory messages, emoji
+#final output
+print(f"\nTop ten movies similar to '{movie_user_likes}':\n")
+i = 0
+for element in sorted_similar_movies:
+    if get_title_from_index(element[0]).lower() == movie_user_likes.lower():
+        continue
 
-==============================================================================
-Build your game below. Delete this line and start coding!
-'''
-
-print("My game is not built yet!")
+    print(f"{i + 1}. {get_title_from_index(element[0])}")
+    i = i + 1
+    if i >= 10:
+        break
