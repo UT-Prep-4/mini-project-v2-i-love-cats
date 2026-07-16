@@ -45,11 +45,31 @@ while True:
     else:
         print("Sorry, but that movie isn't in the dataset. Please check your spelling, or input a different movie!\n")
 
+
+#extension for final project - letterboxd
+ask_review = input("Would you like to rate the movie and write a review? ").strip().lower()
+
+if ask_review in ['yes', 'y']:
+    while True:
+        rating = input("Rate the movie from 1 to 5 stars: ").strip()
+        if rating.isdigit() and 1 <= int(rating) <= 5:
+            rating = int(rating)
+            break
+        else:
+            print("Please enter a valid rating between 1 and 5.")
+  
+    review = input("Now write your review: ").strip()
+    print("\nThank you for your feedback!")
+
+else:
+    print("\nOkay, moving straight to recommendations.")
+
+
 movie_index = get_index_from_title(movie_user_likes)
 similar_movies = list(enumerate(cosine_sim[movie_index]))
 sorted_similar_movies = sorted(similar_movies, key = lambda x : x[1], reverse = True)
 
-#final output
+#final output yessssssssssssss
 print(f"\nTop ten movies similar to '{movie_user_likes}':\n")
 i = 0
 for element in sorted_similar_movies:
